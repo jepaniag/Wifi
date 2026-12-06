@@ -31,7 +31,8 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
   .card{border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:.2s}
   .card:hover{box-shadow:0 8px 24px rgba(15,23,42,.1);transform:translateY(-2px)}
-  .pic{height:130px;display:grid;place-items:center;font-size:4rem;background:var(--light)}
+  .pic{height:160px;background:var(--light)}
+  .pic img{width:100%;height:100%;object-fit:cover;display:block}
   .body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
   .body h3{font-size:1.1rem}
   .tag{font-size:.75rem;color:var(--brand);font-weight:700;text-transform:uppercase}
@@ -52,6 +53,7 @@
   dialog form{display:grid;gap:12px;margin-top:14px}
   .acts{display:flex;gap:10px;margin-top:6px}
   .acts .ghost{background:var(--light);color:var(--dark)}
+  .credit{font-size:.7rem;color:var(--mid)}.credit a{color:inherit}
   footer{text-align:center;padding:26px;color:var(--mid);font-size:.85rem}
 </style>
 </head>
@@ -108,15 +110,15 @@
 
 <script>
 const CARS=[
-  {n:"Fiat 500",t:"Economy",e:"🚗",p:32,s:4,b:"Auto",f:"Petrol"},
-  {n:"Toyota Yaris",t:"Economy",e:"🚗",p:38,s:5,b:"Manual",f:"Hybrid"},
-  {n:"VW Golf",t:"Compact",e:"🚙",p:46,s:5,b:"Auto",f:"Petrol"},
-  {n:"Tesla Model 3",t:"Electric",e:"⚡",p:79,s:5,b:"Auto",f:"Electric"},
-  {n:"Nissan Qashqai",t:"SUV",e:"🚙",p:62,s:5,b:"Auto",f:"Diesel"},
-  {n:"Toyota RAV4",t:"SUV",e:"🚙",p:70,s:5,b:"Auto",f:"Hybrid"},
-  {n:"BMW 5 Series",t:"Luxury",e:"🏎️",p:115,s:5,b:"Auto",f:"Petrol"},
-  {n:"Mercedes V-Class",t:"Van",e:"🚐",p:98,s:8,b:"Auto",f:"Diesel"},
-  {n:"Renault Zoe",t:"Electric",e:"⚡",p:48,s:4,b:"Auto",f:"Electric"}
+  {n:"Fiat 500",t:"Economy",img:"fiat-500",p:32,s:4,b:"Auto",f:"Petrol"},
+  {n:"Toyota Yaris Cross",t:"Economy",img:"toyota-yaris",p:38,s:5,b:"Manual",f:"Hybrid"},
+  {n:"VW Golf",t:"Compact",img:"vw-golf",p:46,s:5,b:"Auto",f:"Petrol"},
+  {n:"Tesla Model 3",t:"Electric",img:"tesla-model-3",p:79,s:5,b:"Auto",f:"Electric"},
+  {n:"Nissan Qashqai",t:"SUV",img:"nissan-qashqai",p:62,s:5,b:"Auto",f:"Diesel"},
+  {n:"Toyota RAV4",t:"SUV",img:"toyota-rav4",p:70,s:5,b:"Auto",f:"Hybrid"},
+  {n:"BMW 5 Series",t:"Luxury",img:"bmw-5",p:115,s:5,b:"Auto",f:"Petrol"},
+  {n:"Mercedes V-Class",t:"Van",img:"mercedes-v",p:98,s:8,b:"Auto",f:"Diesel"},
+  {n:"Renault Zoe",t:"Electric",img:"renault-zoe",p:48,s:4,b:"Auto",f:"Electric"}
 ];
 const $=id=>document.getElementById(id);
 const iso=d=>d.toISOString().slice(0,10);
@@ -132,6 +134,9 @@ $("search").onsubmit=e=>{e.preventDefault();render();$("fleet").scrollIntoView({
 $("from").onchange=()=>{$("to").min=$("from").value;if($("to").value<=$("from").value){const d=new Date($("from").value);d.setDate(d.getDate()+1);$("to").value=iso(d)}render()};
 $("to").onchange=render;
 
+let CR={};fetch("images/credits.json").then(r=>r.json()).then(j=>{CR=j;render()}).catch(()=>{});
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function credit(k){const c=CR[k];return c?`Photo: ${esc(c.author)} · <a href="${esc(c.page)}" target="_blank" rel="noopener">${esc(c.license)}</a>`:""}
 function days(){const d=Math.round((new Date($("to").value)-new Date($("from").value))/864e5);return Math.max(d,1)}
 function render(){
   const n=days();
@@ -140,11 +145,11 @@ function render(){
   list.sort((a,b)=>s==="price"?a.p-b.p:s==="priceDesc"?b.p-a.p:b.s-a.s);
   $("summary").textContent=`${list.length} car${list.length!==1?"s":""} available at ${$("loc").value} · ${n} day${n>1?"s":""}`;
   $("grid").innerHTML=list.length?list.map(c=>`
-    <div class="card"><div class="pic">${c.e}</div><div class="body">
+    <div class="card"><div class="pic"><img src="images/${c.img}.jpg" alt="${c.n}" loading="lazy"></div><div class="body">
       <span class="tag">${c.t}</span><h3>${c.n}</h3>
       <div class="specs"><span>👤 ${c.s}</span><span>⚙️ ${c.b}</span><span>⛽ ${c.f}</span></div>
       <div class="price"><div><b>$${c.p}</b><small> /day</small><div class="total">$${c.p*n} total</div></div>
-      <button data-n="${c.n}">Book</button></div></div></div>`).join(""):`<div class="empty">No cars match.</div>`;
+      <button data-n="${c.n}">Book</button></div></div><div class="credit" style="padding:0 16px 10px">${credit(c.img)}</div></div>`).join(""):`<div class="empty">No cars match.</div>`;
 }
 $("grid").onclick=e=>{const n=e.target.dataset.n;if(!n)return;
   picked=CARS.find(c=>c.n===n);const d=days(),sub=picked.p*d,fee=Math.round(sub*.12),tot=sub+fee;
