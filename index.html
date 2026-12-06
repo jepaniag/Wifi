@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DriveEasy – Car Rental</title>
+<style>
+  :root{--brand:#0b5fff;--dark:#0f172a;--mid:#475569;--light:#f1f5f9;--line:#e2e8f0;--ok:#16a34a}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--dark);background:#fff;line-height:1.5}
+  header{display:flex;justify-content:space-between;align-items:center;padding:16px 5vw;border-bottom:1px solid var(--line)}
+  .logo{font-weight:800;font-size:1.3rem}.logo span{color:var(--brand)}
+  nav a{margin-left:20px;color:var(--mid);text-decoration:none;font-size:.95rem}
+  nav a:hover{color:var(--brand)}
+  .hero{background:linear-gradient(135deg,#0b1d4d,#0b5fff);color:#fff;padding:64px 5vw 90px;text-align:center}
+  .hero h1{font-size:clamp(2rem,5vw,3.2rem);margin-bottom:10px}
+  .hero p{opacity:.85;font-size:1.1rem}
+  form.search{background:#fff;color:var(--dark);max-width:960px;margin:-50px auto 0;padding:20px;border-radius:14px;
+    box-shadow:0 10px 30px rgba(15,23,42,.15);display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;position:relative}
+  label{font-size:.78rem;font-weight:600;color:var(--mid);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+  input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+  input:focus,select:focus{outline:2px solid var(--brand);border-color:transparent}
+  button{font:inherit;cursor:pointer;border:0;border-radius:8px;background:var(--brand);color:#fff;font-weight:600;padding:10px 18px}
+  button:hover{background:#0847c4}
+  form.search button{align-self:end}
+  main{max-width:1100px;margin:40px auto;padding:0 5vw}
+  .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+  .chips button{background:var(--light);color:var(--dark);margin-right:6px;padding:7px 14px;border-radius:99px;font-weight:500}
+  .chips button.on{background:var(--dark);color:#fff}
+  #summary{color:var(--mid);font-size:.9rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+  .card{border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:.2s}
+  .card:hover{box-shadow:0 8px 24px rgba(15,23,42,.1);transform:translateY(-2px)}
+  .pic{height:130px;display:grid;place-items:center;font-size:4rem;background:var(--light)}
+  .body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .body h3{font-size:1.1rem}
+  .tag{font-size:.75rem;color:var(--brand);font-weight:700;text-transform:uppercase}
+  .specs{display:flex;gap:12px;color:var(--mid);font-size:.85rem;flex-wrap:wrap}
+  .price{margin-top:auto;display:flex;justify-content:space-between;align-items:end}
+  .price b{font-size:1.4rem}.price small{color:var(--mid)}
+  .total{color:var(--ok);font-size:.85rem;font-weight:600}
+  .empty{padding:40px;text-align:center;color:var(--mid)}
+  .perks{background:var(--light);padding:50px 5vw;margin-top:50px}
+  .perks div.in{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;text-align:center}
+  .perks h4{margin:6px 0}.perks p{color:var(--mid);font-size:.9rem}
+  .perks .ic{font-size:2rem}
+  dialog{border:0;border-radius:14px;padding:26px;max-width:420px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  dialog::backdrop{background:rgba(15,23,42,.55)}
+  dialog h2{margin-bottom:10px}
+  dialog .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+  dialog .row.t{font-weight:800;font-size:1.1rem;border:0}
+  dialog form{display:grid;gap:12px;margin-top:14px}
+  .acts{display:flex;gap:10px;margin-top:6px}
+  .acts .ghost{background:var(--light);color:var(--dark)}
+  footer{text-align:center;padding:26px;color:var(--mid);font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Drive<span>Easy</span></div>
+  <nav><a href="#fleet">Fleet</a><a href="#perks">Why us</a><a href="#fleet">Book</a></nav>
+</header>
+
+<section class="hero">
+  <h1>Find your perfect ride</h1>
+  <p>Transparent prices. Free cancellation. Pick up in minutes.</p>
+</section>
+
+<form class="search" id="search">
+  <div><label for="loc">Pick-up location</label>
+    <select id="loc"><option>Downtown</option><option>Airport</option><option>Train Station</option><option>City Center</option></select></div>
+  <div><label for="from">Pick-up date</label><input type="date" id="from" required></div>
+  <div><label for="to">Return date</label><input type="date" id="to" required></div>
+  <button type="submit">Search cars</button>
+</form>
+
+<main id="fleet">
+  <div class="bar">
+    <div class="chips" id="chips"></div>
+    <select id="sort" style="width:auto">
+      <option value="price">Price: low to high</option>
+      <option value="priceDesc">Price: high to low</option>
+      <option value="seats">Most seats</option>
+    </select>
+  </div>
+  <p id="summary"></p><br>
+  <div class="grid" id="grid"></div>
+</main>
+
+<section class="perks" id="perks"><div class="in">
+  <div><div class="ic">🛡️</div><h4>Insurance included</h4><p>Basic cover on every rental.</p></div>
+  <div><div class="ic">🔄</div><h4>Free cancellation</h4><p>Up to 24 hours before pick-up.</p></div>
+  <div><div class="ic">♾️</div><h4>Unlimited mileage</h4><p>Go as far as you like.</p></div>
+  <div><div class="ic">🕑</div><h4>24/7 support</h4><p>Roadside help any time.</p></div>
+</div></section>
+
+<footer>© 2026 DriveEasy · Demo page – bookings are not real.</footer>
+
+<dialog id="dlg">
+  <h2 id="dTitle"></h2>
+  <div id="dRows"></div>
+  <form id="book" method="dialog">
+    <div><label for="name">Full name</label><input id="name" required></div>
+    <div><label for="email">Email</label><input id="email" type="email" required></div>
+    <div class="acts"><button type="button" class="ghost" id="cancel">Cancel</button><button type="submit">Confirm booking</button></div>
+  </form>
+</dialog>
+
+<script>
+const CARS=[
+  {n:"Fiat 500",t:"Economy",e:"🚗",p:32,s:4,b:"Auto",f:"Petrol"},
+  {n:"Toyota Yaris",t:"Economy",e:"🚗",p:38,s:5,b:"Manual",f:"Hybrid"},
+  {n:"VW Golf",t:"Compact",e:"🚙",p:46,s:5,b:"Auto",f:"Petrol"},
+  {n:"Tesla Model 3",t:"Electric",e:"⚡",p:79,s:5,b:"Auto",f:"Electric"},
+  {n:"Nissan Qashqai",t:"SUV",e:"🚙",p:62,s:5,b:"Auto",f:"Diesel"},
+  {n:"Toyota RAV4",t:"SUV",e:"🚙",p:70,s:5,b:"Auto",f:"Hybrid"},
+  {n:"BMW 5 Series",t:"Luxury",e:"🏎️",p:115,s:5,b:"Auto",f:"Petrol"},
+  {n:"Mercedes V-Class",t:"Van",e:"🚐",p:98,s:8,b:"Auto",f:"Diesel"},
+  {n:"Renault Zoe",t:"Electric",e:"⚡",p:48,s:4,b:"Auto",f:"Electric"}
+];
+const $=id=>document.getElementById(id);
+const iso=d=>d.toISOString().slice(0,10);
+const today=new Date(),tmr=new Date(Date.now()+864e5*3);
+$("from").value=iso(today);$("to").value=iso(tmr);$("from").min=iso(today);
+let cat="All",picked=null;
+const cats=["All",...new Set(CARS.map(c=>c.t))];
+$("chips").innerHTML=cats.map(c=>`<button data-c="${c}" class="${c==="All"?"on":""}">${c}</button>`).join("");
+$("chips").onclick=e=>{if(e.target.dataset.c){cat=e.target.dataset.c;
+  document.querySelectorAll("#chips button").forEach(b=>b.classList.toggle("on",b.dataset.c===cat));render()}};
+$("sort").onchange=render;
+$("search").onsubmit=e=>{e.preventDefault();render();$("fleet").scrollIntoView({behavior:"smooth"})};
+$("from").onchange=()=>{$("to").min=$("from").value;if($("to").value<=$("from").value){const d=new Date($("from").value);d.setDate(d.getDate()+1);$("to").value=iso(d)}render()};
+$("to").onchange=render;
+
+function days(){const d=Math.round((new Date($("to").value)-new Date($("from").value))/864e5);return Math.max(d,1)}
+function render(){
+  const n=days();
+  let list=CARS.filter(c=>cat==="All"||c.t===cat);
+  const s=$("sort").value;
+  list.sort((a,b)=>s==="price"?a.p-b.p:s==="priceDesc"?b.p-a.p:b.s-a.s);
+  $("summary").textContent=`${list.length} car${list.length!==1?"s":""} available at ${$("loc").value} · ${n} day${n>1?"s":""}`;
+  $("grid").innerHTML=list.length?list.map(c=>`
+    <div class="card"><div class="pic">${c.e}</div><div class="body">
+      <span class="tag">${c.t}</span><h3>${c.n}</h3>
+      <div class="specs"><span>👤 ${c.s}</span><span>⚙️ ${c.b}</span><span>⛽ ${c.f}</span></div>
+      <div class="price"><div><b>$${c.p}</b><small> /day</small><div class="total">$${c.p*n} total</div></div>
+      <button data-n="${c.n}">Book</button></div></div></div>`).join(""):`<div class="empty">No cars match.</div>`;
+}
+$("grid").onclick=e=>{const n=e.target.dataset.n;if(!n)return;
+  picked=CARS.find(c=>c.n===n);const d=days(),sub=picked.p*d,fee=Math.round(sub*.12),tot=sub+fee;
+  $("dTitle").textContent=picked.n;
+  $("dRows").innerHTML=[["Pick-up",`${$("loc").value}, ${$("from").value}`],["Return",$("to").value],
+    [`$${picked.p} × ${d} day${d>1?"s":""}`,"$"+sub],["Taxes & fees","$"+fee]].map(r=>`<div class="row"><span>${r[0]}</span><span>${r[1]}</span></div>`).join("")
+    +`<div class="row t"><span>Total</span><span>$${tot}</span></div>`;
+  $("dlg").showModal()};
+$("cancel").onclick=()=>$("dlg").close();
+$("book").onsubmit=()=>{setTimeout(()=>alert(`Thanks ${$("name").value}! Your ${picked.n} is reserved. A confirmation was sent to ${$("email").value}.`),50);$("book").reset()};
+render();
+</script>
+</body>
+</html>
