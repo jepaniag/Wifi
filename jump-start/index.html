@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jump Start – Ad Studio</title>
+<style>
+  :root{--navy:#0f172a;--orange:#ff6a13;--line:#e5e7eb;--mid:#6b7280}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f5f7;color:var(--navy);line-height:1.45}
+  header{background:var(--navy);color:#fff;padding:16px 5vw;display:flex;align-items:center;gap:12px}
+  .logo{font-weight:900;letter-spacing:.06em}.logo b{color:var(--orange)}
+  header span{color:#9ca3af;font-size:.9rem}
+  .wrap{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:22px;max-width:1150px;margin:22px auto;padding:0 5vw}
+  @media(max-width:820px){.wrap{grid-template-columns:1fr}}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:12px;align-content:start}
+  label{display:block;font-size:.72rem;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+  input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--orange);border-color:transparent}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  button{font:inherit;font-weight:700;border-radius:8px;padding:10px 14px;cursor:pointer;border:1px solid var(--orange)}
+  button.p{background:var(--orange);color:#fff}button.p:hover{background:#e55a0a}
+  button.s{background:#fff;color:var(--orange)}button.s:hover{background:#fff4ec}
+  button:disabled{opacity:.5;cursor:wait}
+  .stage{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;text-align:center}
+  canvas{max-width:100%;max-height:78vh;height:auto;border-radius:8px;box-shadow:0 8px 30px rgba(15,23,42,.18)}
+  .hooks{display:grid;gap:6px;margin-top:4px}
+  .hooks button{text-align:left;font-weight:500;color:var(--navy);border-color:var(--line);background:#fafafa;padding:7px 10px;font-size:.85rem}
+  .hooks button:hover{border-color:var(--orange)}
+  .note{font-size:.78rem;color:var(--mid)}.err{font-size:.85rem;color:#b91c1c}
+  .acts{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><div class="logo">JUMP<b>START</b></div><span>Ad Studio · make post and ad images for free</span></header>
+<div class="wrap">
+  <div class="panel">
+    <div><label for="img">Product photo (from your supplier)</label><input id="img" type="file" accept="image/*"></div>
+    <div><label for="name">Product name</label><input id="name" value="Laptop Stand Pro"></div>
+    <div><label for="head">Headline</label><input id="head" value="Fix your desk. Fix your back."></div>
+    <div><label for="sub">Supporting line</label><input id="sub" value="Adjustable aluminium stand. Ships from a US warehouse."></div>
+    <div class="two">
+      <div><label for="badge">Badge (optional)</label><input id="badge" placeholder="e.g. $34.99"></div>
+      <div><label for="cta">Button text</label><input id="cta" value="Shop at jumpstart"></div>
+    </div>
+    <div class="two">
+      <div><label for="tpl">Layout</label><select id="tpl"><option value="hero">Photo hero</option><option value="split">Bold text + photo</option><option value="clean">Clean light</option></select></div>
+      <div><label for="fmt">Size</label><select id="fmt"><option value="1080x1080">Square 1080×1080</option><option value="1080x1920">Story/Reel 1080×1920</option><option value="1080x1350">Portrait 1080×1350</option></select></div>
+    </div>
+    <div class="two">
+      <div><label for="c1">Main colour</label><input id="c1" type="color" value="#0f172a"></div>
+      <div><label for="c2">Accent colour</label><input id="c2" type="color" value="#ff6a13"></div>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line)">
+    <button class="s" id="hooks">✨ Ask Claude for 6 hook ideas</button>
+    <div class="hooks" id="hookList"></div>
+    <div class="err" id="err"></div>
+    <p class="note">Only use real prices and claims you can back up. No fake discounts, countdowns or reviews.</p>
+  </div>
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="acts"><button class="p" id="dl">Download PNG</button></div>
+    <p class="note" id="dlNote" style="margin-top:8px"></p>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const cv=$("cv"),ctx=cv.getContext("2d");
+let photo=null;
+
+function wrap(t,font,maxW,maxLines){ctx.font=font;const words=String(t).split(/\s+/).filter(Boolean),lines=[];let cur="";
+  for(const w of words){const test=cur?cur+" "+w:w;if(ctx.measureText(test).width>maxW&&cur){lines.push(cur);cur=w}else cur=test}
+  if(cur)lines.push(cur);
+  if(lines.length>maxLines){lines.length=maxLines;lines[maxLines-1]=lines[maxLines-1].replace(/\s*\S*$/,"")+"…"}
+  return lines}
+function text(lines,x,y,lh,align="left"){ctx.textAlign=align;lines.forEach((l,i)=>ctx.fillText(l,x,y+i*lh));return y+lines.length*lh}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function drawPhoto(x,y,w,h,r){ // cover-fit
+  ctx.save();rr(x,y,w,h,r);ctx.clip();
+  if(photo){const s=Math.max(w/photo.width,h/photo.height),pw=photo.width*s,ph=photo.height*s;ctx.drawImage(photo,x+(w-pw)/2,y+(h-ph)/2,pw,ph)}
+  else{ctx.fillStyle="#e5e7eb";ctx.fillRect(x,y,w,h);ctx.fillStyle="#9ca3af";ctx.font="600 40px system-ui";ctx.textAlign="center";ctx.fillText("Upload a product photo",x+w/2,y+h/2)}
+  ctx.restore()}
+function logo(x,y,color,accent,size=38){ctx.font=`900 ${size}px system-ui,sans-serif`;ctx.textAlign="left";
+  ctx.fillStyle=color;ctx.fillText("JUMP",x,y);const w=ctx.measureText("JUMP").width;ctx.fillStyle=accent;ctx.fillText("START",x+w+4,y)}
+function badge(x,y,label,accent,size=44){ctx.font=`800 ${size}px system-ui`;const w=ctx.measureText(label).width+52,h=size+30;
+  ctx.fillStyle=accent;rr(x,y,w,h,h/2);ctx.fill();ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText(label,x+w/2,y+h/2+size*.35)}
+function cta(x,y,label,fill,ink,size=40){ctx.font=`800 ${size}px system-ui`;const w=ctx.measureText(label).width+70,h=size+40;
+  ctx.fillStyle=fill;rr(x,y,w,h,14);ctx.fill();ctx.fillStyle=ink;ctx.textAlign="center";ctx.fillText(label,x+w/2,y+h/2+size*.35);return h}
+
+function render(){
+  const [W,H]=$("fmt").value.split("x").map(Number);cv.width=W;cv.height=H;
+  const c1=$("c1").value,c2=$("c2").value,tpl=$("tpl").value,head=$("head").value,sub=$("sub").value,b=$("badge").value.trim(),ct=$("cta").value.trim(),pad=70;
+  const tall=H>W;
+  ctx.clearRect(0,0,W,H);
+  if(tpl==="hero"){
+    drawPhoto(0,0,W,H,0);
+    const g=ctx.createLinearGradient(0,H*.38,0,H);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,c1);ctx.fillStyle=g;ctx.fillRect(0,H*.38,W,H*.62);
+    logo(pad,pad+30,"#fff",c2);
+    if(b)badge(W-pad-ctx.measureText(b).width-52-20,pad-5,b,c2);
+    const hs=tall?96:84,hl=wrap(head,`900 ${hs}px system-ui`,W-pad*2,3),sl=wrap(sub,"500 38px system-ui",W-pad*2,2);
+    const ctaH=ct?120:0,blockH=hl.length*(hs*1.08)+sl.length*50+ctaH+30;
+    let y=H-pad-blockH+hs;ctx.fillStyle="#fff";ctx.font=`900 ${hs}px system-ui`;y=text(hl,pad,y,hs*1.08);
+    ctx.fillStyle="rgba(255,255,255,.88)";ctx.font="500 38px system-ui";y=text(sl,pad,y+4,50);
+    if(ct)cta(pad,y+10,ct,c2,"#fff");
+  }else if(tpl==="split"){
+    ctx.fillStyle=c1;ctx.fillRect(0,0,W,H);
+    const ph=tall?H*.46:H*.5;
+    drawPhoto(pad,H-ph-pad,W-pad*2,ph,36);
+    logo(pad,pad+30,"#fff",c2);
+    if(b)badge(W-pad-ctx.measureText(b).width-52-20,pad-5,b,c2);
+    const hs=tall?100:88,hl=wrap(head.toUpperCase(),`900 ${hs}px system-ui`,W-pad*2,4);
+    ctx.fillStyle="#fff";ctx.font=`900 ${hs}px system-ui`;let y=pad+150+hs*.6;y=text(hl,pad,y,hs*1.05);
+    ctx.fillStyle=c2;ctx.font="600 38px system-ui";const sl=wrap(sub,"600 38px system-ui",W-pad*2,2);ctx.fillStyle=c2;ctx.font="600 38px system-ui";text(sl,pad,y+10,48);
+    if(ct){const ty=pad+150+hs*.6+hl.length*hs*1.05+sl.length*48+20;if(ty+110<H-ph-pad)cta(pad,ty,ct,c2,"#fff",34)}
+  }else{
+    ctx.fillStyle="#fafaf7";ctx.fillRect(0,0,W,H);
+    logo(pad,pad+30,c1,c2);
+    const ph=tall?H*.5:H*.52;drawPhoto(pad,pad+90,W-pad*2,ph,32);
+    if(b)badge(pad+24,pad+90+24,b,c2);
+    const hs=tall?84:74,hl=wrap(head,`900 ${hs}px system-ui`,W-pad*2,2);
+    ctx.fillStyle=c1;ctx.font=`900 ${hs}px system-ui`;let y=pad+90+ph+30+hs*.8;y=text(hl,pad,y,hs*1.08);
+    ctx.fillStyle="#4b5563";ctx.font="500 36px system-ui";const sl=wrap(sub,"500 36px system-ui",W-pad*2,2);ctx.fillStyle="#4b5563";ctx.font="500 36px system-ui";y=text(sl,pad,y+4,46);
+    if(ct&&y+110<H)cta(pad,y+6,ct,c1,"#fff",34);
+  }
+}
+["name","head","sub","badge","cta","tpl","fmt","c1","c2"].forEach(i=>$(i).oninput=render);
+$("img").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();
+  im.onload=()=>{photo=im;render()};im.src=URL.createObjectURL(f)};
+
+/* Claude hooks */
+let sample=null,downloads=null;
+(async()=>{try{sample=await claude.use("sample")}catch(e){}
+           try{downloads=await claude.use("downloads")}catch(e){}
+           if(!sample)$("hooks").style.display="none";
+           if(!downloads){$("dlNote").textContent="Saving isn't available in this view: right-click the image and choose “Save image as…”."}})();
+$("hooks").onclick=async()=>{
+  const err=$("err");err.textContent="";if(!sample)return;const btn=$("hooks");btn.disabled=true;btn.textContent="Thinking…";
+  try{
+    const r=await sample.json(`Write 6 different scroll-stopping ad hooks for a US online store called "Jump Start" selling: ${$("name").value}.
+Each has a "headline" (max 8 words) and a "line" (max 14 words, one concrete benefit). Vary the angles: problem, benefit, curiosity, social-proof-free, gift, comparison. Rules: no fake discounts, no countdowns or scarcity, no health/income claims, no invented specs or reviews. Return ONLY a JSON array of {"headline":string,"line":string}.`,{modelTier:"quick",cache:false});
+    const list=(Array.isArray(r)?r:[]).slice(0,6);
+    const box=$("hookList");box.textContent="";
+    list.forEach(h=>{const b=document.createElement("button");b.textContent=h.headline+" — "+h.line;
+      b.onclick=()=>{$("head").value=h.headline;$("sub").value=h.line;render()};box.appendChild(b)});
+  }catch(e){err.textContent=e&&e.code==="not_granted"?"Permission to use Claude was declined.":"Couldn't get ideas right now. Try again in a moment."}
+  btn.disabled=false;btn.textContent="✨ Ask Claude for 6 hook ideas";
+};
+$("dl").onclick=()=>{
+  if(!downloads){$("dlNote").textContent="Right-click the image and choose “Save image as…”.";return}
+  cv.toBlob(async blob=>{try{await downloads.save({filename:`jumpstart-${($("name").value||"ad").toLowerCase().replace(/[^a-z0-9]+/g,"-")}.png`,data:blob});$("dlNote").textContent="Saved."}
+    catch(e){$("dlNote").textContent=e&&e.code==="declined"?"Save cancelled.":"Couldn't save. Right-click the image and choose “Save image as…”."}},"image/png")};
+render();
+</script>
+</body>
+</html>
