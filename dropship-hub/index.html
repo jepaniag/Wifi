@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dropship Hub – Research, Margins, Copy & Store Automation</title>
+<style>
+  :root{--bg:#f6f7fb;--card:#fff;--ink:#111827;--mid:#6b7280;--line:#e5e7eb;--brand:#4f46e5;--ok:#15803d;--bad:#b91c1c;--warn:#b45309}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:#111827;color:#fff;padding:18px 5vw}
+  header h1{font-size:1.3rem}header p{color:#9ca3af;font-size:.9rem}
+  nav{display:flex;gap:4px;flex-wrap:wrap;padding:0 5vw;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  nav button{background:none;border:0;padding:14px 16px;font:inherit;color:var(--mid);cursor:pointer;border-bottom:3px solid transparent}
+  nav button.on{color:var(--brand);border-color:var(--brand);font-weight:600}
+  main{max-width:1150px;margin:24px auto;padding:0 5vw}
+  section{display:none}section.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
+  h2{font-size:1.15rem;margin-bottom:4px}.sub{color:var(--mid);font-size:.9rem;margin-bottom:14px}
+  label{display:block;font-size:.75rem;font-weight:600;color:var(--mid);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+  input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+  textarea{min-height:110px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);border-color:transparent}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px}
+  button.p,button.s{font:inherit;cursor:pointer;border-radius:8px;padding:9px 16px;font-weight:600;border:1px solid var(--brand)}
+  button.p{background:var(--brand);color:#fff}button.p:hover{background:#4338ca}
+  button.s{background:#fff;color:var(--brand)}button.s:hover{background:#eef2ff}
+  button:disabled{opacity:.5;cursor:wait}
+  .warn{background:#fffbeb;border:1px solid #fde68a;color:#78350f;padding:10px 14px;border-radius:8px;font-size:.88rem;margin-bottom:14px}
+  .ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;margin-top:16px}
+  .idea{border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px;font-size:.9rem}
+  .idea h3{font-size:1rem}.idea .m{color:var(--mid)}.idea .r{color:var(--warn)}
+  .links a{margin-right:10px;font-size:.82rem;color:var(--brand)}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th{text-align:left;font-size:.72rem;text-transform:uppercase;color:var(--mid);padding:8px 6px;border-bottom:2px solid var(--line)}
+  td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  td input,td select{padding:5px 6px;font-size:.85rem}
+  td input.n{width:76px}.tw{overflow-x:auto}
+  .pos{color:var(--ok);font-weight:700}.neg{color:var(--bad);font-weight:700}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+  .stat b{display:block;font-size:1.3rem}.stat span{color:var(--mid);font-size:.78rem}
+  .out{white-space:pre-wrap;background:#f9fafb;border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:14px;min-height:60px;font-size:.92rem}
+  pre{background:#111827;color:#e5e7eb;padding:14px;border-radius:8px;overflow-x:auto;font-size:.82rem;margin:8px 0}
+  ol,ul{padding-left:20px}li{margin:4px 0}
+  .chk label{display:flex;gap:10px;align-items:flex-start;text-transform:none;font-size:.92rem;color:var(--ink);font-weight:400;letter-spacing:0;margin:10px 0}
+  .chk input{width:auto;margin-top:5px}
+  .tag{display:inline-block;background:#eef2ff;color:var(--brand);border-radius:99px;padding:1px 9px;font-size:.75rem;font-weight:600}
+  .err{color:var(--bad);font-size:.88rem;margin-top:8px}
+  .mini{font-size:.78rem;color:var(--mid)}
+  dialog{border:0;border-radius:12px;padding:20px;max-width:420px;width:92%}dialog::backdrop{background:rgba(0,0,0,.4)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dropship Hub</h1>
+  <p>Claude as your automation hub: research → margins → copy → store (via MCP).</p>
+</header>
+<nav id="nav">
+  <button data-t="research" class="on">1 · Research</button>
+  <button data-t="tracker">2 · Products &amp; margins</button>
+  <button data-t="copy">3 · Copywriter</button>
+  <button data-t="store">4 · Store automation</button>
+  <button data-t="gate">5 · Launch checklist</button>
+</nav>
+<main>
+
+<!-- RESEARCH -->
+<section id="research" class="on">
+  <div class="card">
+    <h2>Product research</h2>
+    <p class="sub">Ask Claude for candidate products, then verify each one on the supplier sites before spending anything.</p>
+    <div class="warn">⚠️ Claude has no live sales or ad data. Treat everything below as <b>unverified ideas</b>, not winners. Check demand, suppliers and compliance yourself (tab 5).</div>
+    <div class="row">
+      <div><label for="niche">Niche or interest</label><input id="niche" placeholder="e.g. pet owners, home fitness, car accessories"></div>
+      <div><label for="budget">Max unit cost (USD)</label><input id="budget" type="number" value="15" min="1"></div>
+      <div><label for="count">How many ideas</label><select id="count"><option>4</option><option selected>6</option><option>8</option></select></div>
+      <div><label for="region">Sell to</label><input id="region" value="United States"></div>
+    </div>
+    <button class="p" id="goResearch">Find product ideas</button>
+    <div class="err" id="rErr"></div>
+    <div class="ideas" id="ideas"></div>
+  </div>
+</section>
+
+<!-- TRACKER -->
+<section id="tracker">
+  <div class="card">
+    <h2>Products &amp; margins</h2>
+    <p class="sub">Enter real supplier prices. Profit includes shipping, payment fees and the ad cost to get one sale.</p>
+    <div class="row" style="max-width:520px">
+      <div><label for="feePct">Payment fee %</label><input id="feePct" type="number" step="0.1" value="2.9"></div>
+      <div><label for="feeFix">Fixed fee per order ($)</label><input id="feeFix" type="number" step="0.05" value="0.30"></div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="tw"><table>
+      <thead><tr><th>Product</th><th>Supplier link</th><th>Cost</th><th>Ship</th><th>Price</th><th>Ad cost / sale</th><th>Profit</th><th>Margin</th><th>Break-even ROAS</th><th>Status</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <p class="empty mini" id="empty">No products yet. Add one below or from the Research tab.</p>
+    <br><button class="s" id="addRow">+ Add product</button>
+    <button class="s" id="copyCsv">Copy as CSV</button>
+    <p class="mini" style="margin-top:10px">Saved in this browser only (localStorage). Use “Copy as CSV” to keep a backup.</p>
+  </div>
+</section>
+
+<!-- COPY -->
+<section id="copy">
+  <div class="card">
+    <h2>Copywriter</h2>
+    <p class="sub">Descriptions, ad creatives, emails and video scripts. Pick a product from your tracker or type one.</p>
+    <div class="row">
+      <div><label for="cProd">Product</label><input id="cProd" list="prodList" placeholder="Product name"><datalist id="prodList"></datalist></div>
+      <div><label for="cType">Deliverable</label><select id="cType">
+        <option value="desc">Product page description</option>
+        <option value="meta">Facebook / Instagram ad variations</option>
+        <option value="tiktok">TikTok / Reels 20s script</option>
+        <option value="welcome">Welcome email</option>
+        <option value="cart">Abandoned-cart email</option>
+        <option value="seo">SEO title + meta description</option></select></div>
+      <div><label for="cTone">Tone</label><select id="cTone"><option>Friendly</option><option>Premium</option><option>Playful</option><option>Direct-response</option></select></div>
+    </div>
+    <label for="cNotes">Product facts (only claims you can back up)</label>
+    <textarea id="cNotes" placeholder="Materials, size, features, who it's for, shipping times, guarantee…"></textarea><br><br>
+    <button class="p" id="goCopy">Write copy</button>
+    <button class="s" id="copyOut">Copy result</button>
+    <div class="err" id="cErr"></div>
+    <div class="out" id="cOut">Your copy appears here.</div>
+    <p class="mini" style="margin-top:8px">Claude is told not to invent specs, reviews, or health/income claims. Check the output against your supplier's real specs before publishing.</p>
+  </div>
+</section>
+
+<!-- STORE -->
+<section id="store">
+  <div class="card">
+    <h2>Store automation with MCP</h2>
+    <p class="sub">Prompts alone don't run your store. An MCP server lets Claude read and update Shopify directly. This repo ships one in <code>dropship-hub/mcp-server</code>.</p>
+    <ol>
+      <li>In Shopify admin: <b>Settings → Apps and sales channels → Develop apps</b> → create a custom app. Grant <code>read_products, read_orders, read_inventory</code> first. Add <code>write_products, write_inventory</code> only when you want updates.</li>
+      <li>Install the app and copy the <b>Admin API access token</b>.</li>
+      <li>Install and register the server:</li>
+    </ol>
+    <pre id="cfg">cd dropship-hub/mcp-server &amp;&amp; npm install
+
+claude mcp add shopify \
+  -e SHOPIFY_STORE_DOMAIN=your-store.myshopify.com \
+  -e SHOPIFY_ACCESS_TOKEN=shpat_xxx \
+  -- node /absolute/path/to/dropship-hub/mcp-server/server.js</pre>
+    <button class="s" id="copyCfg">Copy command</button>
+    <h2 style="margin-top:22px">What Claude can do once connected</h2>
+    <ul>
+      <li><b>Read:</b> shop info, products, orders, inventory levels, low-stock report</li>
+      <li><b>Write (off by default):</b> create draft products, rewrite descriptions, change prices, adjust inventory</li>
+      <li><b>Local:</b> margin calculator for any cost / price / ad-cost combo</li>
+    </ul>
+    <div class="warn" style="margin-top:12px">Writes are disabled until you set <code>SHOPIFY_ALLOW_WRITES=true</code>. New products are always created as <b>drafts</b>, never live. Start with read-only access.</div>
+    <h2 style="margin-top:18px">Example prompts</h2>
+    <pre>Show products with inventory under 5 and draft a restock message for my supplier.
+Rewrite the description of "Posture Corrector" using the copy from my notes. Save it as a draft update.
+List unfulfilled orders from the last 7 days and group them by supplier.</pre>
+    <p class="mini">Suppliers like Zendrop or CJ also publish their own MCP/API access; add them alongside this server the same way.</p>
+  </div>
+</section>
+
+<!-- GATE -->
+<section id="gate">
+  <div class="card chk">
+    <h2>Launch checklist</h2>
+    <p class="sub">Claude's ideas are not guaranteed winners. Don't list or advertise a product until each box is honestly ticked.</p>
+    <label><input type="checkbox" data-k="g1"> <span><b>Demand checked:</b> Google Trends is flat or rising; competitors are actively selling and advertising it; Meta Ad Library shows ads running for 30+ days.</span></label>
+    <label><input type="checkbox" data-k="g2"> <span><b>Real supplier prices:</b> cost, shipping time and shipping cost confirmed on AliExpress / Amazon / Alibaba / Zendrop, not estimated.</span></label>
+    <label><input type="checkbox" data-k="g3"> <span><b>Sample ordered:</b> I've received and tested it, or at least read recent reviews with photos.</span></label>
+    <label><input type="checkbox" data-k="g4"> <span><b>Margin holds up:</b> profit is positive after shipping, fees and ad cost (tab 2), with room for refunds.</span></label>
+    <label><input type="checkbox" data-k="g5"> <span><b>Compliance:</b> no trademarked/branded goods, safety certifications (CE/UL/FDA etc.) where needed, no restricted items, no unsupported health claims.</span></label>
+    <label><input type="checkbox" data-k="g6"> <span><b>Honest page:</b> shipping times, returns and contact details are stated clearly; no fake reviews or fake scarcity.</span></label>
+    <label><input type="checkbox" data-k="g7"> <span><b>Test budget set:</b> I know the maximum I'm willing to lose testing this product.</span></label>
+    <p id="gateMsg" style="margin-top:10px;font-weight:600"></p>
+  </div>
+</section>
+</main>
+
+<dialog id="dlg"><p id="dMsg"></p><br><button class="p" onclick="dlg.close()">OK</button></dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>(n<0?"-":"")+"$"+Math.abs(n).toFixed(2);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+             set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* tabs */
+$("nav").onclick=e=>{const t=e.target.dataset.t;if(!t)return;
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===t))};
+const go=t=>$("nav").querySelector(`[data-t=${t}]`).click();
+
+/* Claude (sample capability) */
+let sample=null;
+(async()=>{try{sample=await claude.use("sample")}catch(e){sample=null}})();
+function needClaude(errEl){if(sample)return true;errEl.textContent="Claude isn't available in this view. Open the page on claude.ai to use AI features.";return false}
+function aiErr(el,e){el.textContent=e&&e.code==="not_granted"?"Permission to use Claude was declined.":e&&e.code==="rate_limited"?"Rate limited. Wait a moment and try again.":"Something went wrong: "+((e&&e.message)||"unknown error")}
+
+/* ---- Research ---- */
+let ideas=[];
+$("goResearch").onclick=async()=>{
+  const err=$("rErr");err.textContent="";if(!needClaude(err))return;
+  const niche=$("niche").value.trim();if(!niche){err.textContent="Enter a niche first.";return}
+  const btn=$("goResearch");btn.disabled=true;btn.textContent="Thinking…";
+  try{
+    const prompt=`You are an ecommerce product researcher for a dropshipping store.
+Niche: ${niche}. Sell to: ${$("region").value}. Max supplier unit cost: $${$("budget").value}.
+Suggest ${$("count").value} specific physical products that are plausible to source from AliExpress/Amazon/Alibaba/Zendrop. Prefer products that are lightweight, not branded, not fragile, not safety-regulated, and have a clear problem they solve.
+You have NO live sales data, so be honest about uncertainty.
+Return ONLY a JSON array. Each item: {"name":string,"why":string (one sentence on the appeal),"audience":string,"estCost":number,"estPrice":number,"risk":string (main risk or compliance concern),"search":string (best 2-4 word supplier search term)}.`;
+    const r=await sample.json(prompt,{modelTier:"default"});
+    ideas=(Array.isArray(r)?r:(r&&r.ideas)||[]).slice(0,8);
+    renderIdeas();
+  }catch(e){aiErr(err,e)}
+  btn.disabled=false;btn.textContent="Find product ideas";
+};
+function renderIdeas(){
+  $("ideas").innerHTML=ideas.map((p,i)=>{const q=encodeURIComponent(p.search||p.name);
+    return `<div class="idea"><h3>${esc(p.name)}</h3>
+      <div>${esc(p.why)}</div><div class="m">For: ${esc(p.audience)}</div>
+      <div class="m">Est. cost <b>${money(+p.estCost||0)}</b> → price <b>${money(+p.estPrice||0)}</b> <span class="tag">unverified</span></div>
+      <div class="r">Risk: ${esc(p.risk)}</div>
+      <div class="links"><a target="_blank" rel="noopener" href="https://www.aliexpress.com/wholesale?SearchText=${q}">AliExpress</a>
+        <a target="_blank" rel="noopener" href="https://www.amazon.com/s?k=${q}">Amazon</a>
+        <a target="_blank" rel="noopener" href="https://www.alibaba.com/trade/search?SearchText=${q}">Alibaba</a>
+        <a target="_blank" rel="noopener" href="https://trends.google.com/trends/explore?q=${q}">Trends</a>
+        <a target="_blank" rel="noopener" href="https://www.facebook.com/ads/library/?q=${q}">Ad Library</a></div>
+      <button class="s" data-add="${i}">+ Track this product</button></div>`}).join("");
+}
+$("ideas").onclick=e=>{const i=e.target.dataset.add;if(i===undefined)return;const p=ideas[+i];
+  products.push({id:Date.now()+Math.random(),name:p.name,url:"",cost:+p.estCost||0,ship:0,price:+p.estPrice||0,cpa:0,status:"idea"});
+  saveProducts();renderProducts();e.target.textContent="✓ Added";e.target.disabled=true};
+
+/* ---- Tracker ---- */
+let products=store.get("ds.products",[]);
+$("feePct").value=store.get("ds.feePct",2.9);$("feeFix").value=store.get("ds.feeFix",0.30);
+const STATUS=["idea","verifying","testing","live","dropped"];
+function calc(p){const fee=p.price*(+$("feePct").value||0)/100+(+$("feeFix").value||0);
+  const contrib=p.price-p.cost-p.ship-fee;const profit=contrib-p.cpa;
+  return{fee,contrib,profit,margin:p.price>0?profit/p.price:0,roas:contrib>0?p.price/contrib:Infinity}}
+function saveProducts(){store.set("ds.products",products);store.set("ds.feePct",$("feePct").value);store.set("ds.feeFix",$("feeFix").value)}
+function renderProducts(){
+  $("empty").style.display=products.length?"none":"block";
+  $("rows").innerHTML=products.map((p,i)=>{const c=calc(p);
+    const num=(k)=>`<input class="n" type="number" step="0.01" min="0" data-i="${i}" data-k="${k}" value="${p[k]}">`;
+    return `<tr><td><input data-i="${i}" data-k="name" value="${esc(p.name)}" style="min-width:140px"></td>
+      <td><input data-i="${i}" data-k="url" value="${esc(p.url)}" placeholder="https://…" style="min-width:110px"></td>
+      <td>${num("cost")}</td><td>${num("ship")}</td><td>${num("price")}</td><td>${num("cpa")}</td>
+      <td class="${c.profit>=0?"pos":"neg"}">${money(c.profit)}</td>
+      <td class="${c.margin>=.2?"pos":c.margin>=0?"":"neg"}">${(c.margin*100).toFixed(0)}%</td>
+      <td>${isFinite(c.roas)?c.roas.toFixed(2)+"×":"n/a"}</td>
+      <td><select data-i="${i}" data-k="status">${STATUS.map(s=>`<option ${s===p.status?"selected":""}>${s}</option>`).join("")}</select></td>
+      <td><button class="s" data-del="${i}" title="Remove" style="padding:3px 9px">✕</button></td></tr>`}).join("");
+  renderStats();
+  $("prodList").innerHTML=products.map(p=>`<option value="${esc(p.name)}">`).join("");
+}
+function renderStats(){
+  const live=products.filter(p=>p.status!=="dropped");
+  const cs=live.map(calc);const good=cs.filter(c=>c.profit>0).length;
+  $("stats").innerHTML=[["Tracked",live.length],["Profitable",good+" / "+live.length],
+    ["Avg margin",live.length?(cs.reduce((a,c)=>a+c.margin,0)/live.length*100).toFixed(0)+"%":"–"],
+    ["Best profit",live.length?money(Math.max(...cs.map(c=>c.profit))):"–"]].map(s=>`<div class="stat"><b>${s[1]}</b><span>${s[0]}</span></div>`).join("");
+}
+$("rows").oninput=$("rows").onchange=e=>{const{i,k}=e.target.dataset;if(i===undefined)return;
+  products[i][k]=["name","url","status"].includes(k)?e.target.value:Math.max(0,parseFloat(e.target.value)||0);
+  saveProducts();
+  if(k==="status"){renderProducts();return}
+  if(k==="name")$("prodList").innerHTML=products.map(p=>`<option value="${esc(p.name)}">`).join("");
+  softUpdate()};
+function softUpdate(){ // refresh computed cells without losing focus
+  const rows=$("rows").children;products.forEach((p,i)=>{const c=calc(p),t=rows[i].children;
+    t[6].textContent=money(c.profit);t[6].className=c.profit>=0?"pos":"neg";
+    t[7].textContent=(c.margin*100).toFixed(0)+"%";t[7].className=c.margin>=.2?"pos":c.margin>=0?"":"neg";
+    t[8].textContent=isFinite(c.roas)?c.roas.toFixed(2)+"×":"n/a"});renderStats()}
+$("rows").onclick=e=>{const d=e.target.dataset.del;if(d===undefined)return;products.splice(+d,1);saveProducts();renderProducts()};
+$("addRow").onclick=()=>{products.push({id:Date.now(),name:"New product",url:"",cost:0,ship:0,price:0,cpa:0,status:"idea"});saveProducts();renderProducts()};
+$("feePct").onchange=$("feeFix").onchange=()=>{saveProducts();renderProducts()};
+function say(m){$("dMsg").textContent=m;$("dlg").showModal()}
+async function copyText(t,ok){try{await navigator.clipboard.writeText(t);say(ok)}catch(e){say("Couldn't access the clipboard. Select the text and copy it manually.")}}
+$("copyCsv").onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const lines=[["name","url","cost","ship","price","ad_cost","profit","margin","status"].join(",")].concat(products.map(p=>{const c=calc(p);
+    return [q(p.name),q(p.url),p.cost,p.ship,p.price,p.cpa,c.profit.toFixed(2),(c.margin*100).toFixed(1)+"%",p.status].join(",")}));
+  copyText(lines.join("\n"),"CSV copied to your clipboard.")};
+
+/* ---- Copy ---- */
+const SPEC={
+ desc:"a product page description: a short hook headline, 3-5 benefit-led bullets, a 2-paragraph description, and a one-line shipping/returns reassurance placeholder in [brackets] for the merchant to fill in",
+ meta:"3 distinct Facebook/Instagram ads. For each: primary text (max 125 chars before 'see more'), headline (max 40 chars), description (max 30 chars) and a suggested creative idea",
+ tiktok:"a 20-second vertical video script with timestamps: hook in the first 2 seconds, problem, demo, benefit, call to action, plus on-screen text",
+ welcome:"a welcome email: subject line, preview text, and body (under 150 words) with one clear call to action",
+ cart:"an abandoned-cart email: subject line, preview text, and body (under 120 words), reminding without fake urgency",
+ seo:"an SEO title (max 60 chars) and meta description (max 155 chars), plus 5 keyword ideas"};
+$("goCopy").onclick=async()=>{
+  const err=$("cErr");err.textContent="";if(!needClaude(err))return;
+  const name=$("cProd").value.trim();if(!name){err.textContent="Enter a product name.";return}
+  const btn=$("goCopy");btn.disabled=true;btn.textContent="Writing…";
+  const out=$("cOut");out.textContent="Thinking…";
+  try{
+    const prompt=`Write ${SPEC[$("cType").value]}.
+Product: ${name}
+Tone: ${$("cTone").value}
+Facts provided by the merchant: ${$("cNotes").value.trim()||"(none given)"}
+Rules: use ONLY the facts provided plus obvious generalities. Do not invent specifications, certifications, reviews, statistics, discounts or guarantees. No medical, weight-loss or income claims. No fake urgency or scarcity. Put anything the merchant must confirm in [square brackets]. Output the copy only, no preamble.`;
+    const r=await sample(prompt,{modelTier:"default",cache:false,onText:({text})=>{out.textContent=text}});
+    out.textContent=r.text;
+  }catch(e){out.textContent="";aiErr(err,e)}
+  btn.disabled=false;btn.textContent="Write copy";
+};
+$("copyOut").onclick=()=>{const t=$("cOut").textContent;if(t&&!t.startsWith("Your copy"))copyText(t,"Copy copied to your clipboard.")};
+
+/* ---- Store ---- */
+$("copyCfg").onclick=()=>copyText($("cfg").textContent,"Command copied to your clipboard.");
+
+/* ---- Gate ---- */
+const gate=store.get("ds.gate",{});
+document.querySelectorAll("#gate input").forEach(c=>{c.checked=!!gate[c.dataset.k];c.onchange=()=>{gate[c.dataset.k]=c.checked;store.set("ds.gate",gate);gateMsg()}});
+function gateMsg(){const all=[...document.querySelectorAll("#gate input")],n=all.filter(c=>c.checked).length;
+  $("gateMsg").textContent=n===all.length?"✅ All checks passed. Ready for a small, capped test.":`${n} of ${all.length} done. Don't launch yet.`;
+  $("gateMsg").style.color=n===all.length?"var(--ok)":"var(--warn)"}
+gateMsg();renderProducts();
+</script>
+</body>
+</html>
